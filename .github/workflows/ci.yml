@@ -1,0 +1,67 @@
+name: Tetris ESP32 CI
+
+on:
+  push:
+    branches: [ main ]
+    tags: [ 'v*' ]
+  workflow_dispatch:
+
+jobs:
+  # ZADANIE 1: Kompilacja logiki na PC i testy jednostkowe (CMake + GoogleTest)
+  unit-tests:
+    name: Testy jednostkowe (CMake)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Pobierz repozytorium
+        uses: actions/checkout@v4
+
+      - name: Skonfiguruj CMake
+        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+
+      - name: Zbuduj testy
+        run: cmake --build build
+
+      - name: Uruchom GoogleTest
+        run: ./build/run_tests --gtest_output=xml:build/test_results.xml
+
+      - name: Zapakuj raport z testów
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results-${{ github.ref_name }}
+          path: build/test_results.xml
+
+  # ZADANIE 2: Kompilacja wsadu na ESP32-S2 i wygenerowanie paczki (.zip)
+  build-esp32:
+    name: Kompilacja ESP32-S2
+    needs: unit-tests
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Pobierz repozytorium
+        uses: actions/checkout@v4
+
+      - name: Zainstaluj arduino-cli
+        uses: arduino/setup-arduino-cli@v2
+
+      - name: Zainstaluj rdzeń ESP32 i biblioteki matrycy
+        run: |
+          arduino-cli config init --overwrite
+          arduino-cli config add board_manager.additional_urls https://espressif.github.io/arduino-esp32/package_esp32_index.json
+          arduino-cli core update-index
+          arduino-cli core install esp32:esp32
+          arduino-cli lib install "Adafruit GFX Library"
+          arduino-cli lib install "ESP32 HUB75 LED MATRIX PANEL DMA Display"
+
+      - name: Skompiluj szkic dla ESP32-S2
+        run: |
+          arduino-cli compile \
+            --fqbn esp32:esp32:esp32s2 \
+            --output-dir build_esp32 \
+            TetrisESP32
+
+      - name: Zapakuj paczkę firmware (artefakt)
+        uses: actions/upload-artifact@v4
+        with:
+          name: tetris-esp32-s2-${{ github.ref_name }}
+          path: build_esp32/*.bin
