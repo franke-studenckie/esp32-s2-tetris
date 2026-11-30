@@ -3,4 +3,4 @@
 Projekt gry Tetris realizowany na mikrokontrolerze ESP32-S2-DevKitC-1 z wyświetlaczem LED RGB HUB75 (64x32 pracującym w orientacji pionowej 32x64) oraz kontrolerem w formie aplikacji webowej na smartfonie.
 
 ## Status projektu
-W trakcie realizacji (przygotowanie pod v0.1.0).
+Wersja v0.1.0
