@@ -18,3 +18,9 @@ target_link_libraries(run_tests gtest_main)
 
 include(GoogleTest)
 gtest_discover_tests(run_tests)
+
+if(WIN32)
+    add_executable(tetris_pc pc/main.cpp)
+    target_include_directories(tetris_pc PRIVATE TetrisESP32)
+    target_compile_features(tetris_pc PRIVATE cxx_std_17)
+endif()
