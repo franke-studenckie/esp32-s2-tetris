@@ -4,8 +4,9 @@
 Engine game(true);
 Display screen;
 
-const unsigned long DROP_INTERVAL_MS = 400;
+unsigned long DROP_INTERVAL_MS = 400;
 const unsigned long GAME_OVER_DELAY_MS = 4000;
+int acc = 1; //przyspieszenia spaania klocka
 
 unsigned long lastDropTime = 0;
 unsigned long gameOverTime = 0;
@@ -33,11 +34,20 @@ void loop() {
             screen.render(game);
         } else if (now - gameOverTime >= GAME_OVER_DELAY_MS) {
             game.reset();
+            acc = 1;
+            DROP_INTERVAL_MS = 400;
             wasGameOver = false;
             lastDropTime = now;
             screen.render(game);
         }
         return;
+    }
+
+    if(DROP_INTERVAL_MS > 150){
+        if(game.getPoints() >= acc * 500){
+            DROP_INTERVAL_MS -= 50;
+            acc++;
+        }
     }
 
     if (now - lastDropTime >= DROP_INTERVAL_MS) {

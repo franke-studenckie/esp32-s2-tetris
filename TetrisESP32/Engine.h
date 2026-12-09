@@ -109,12 +109,21 @@ class Engine {
 
         curr_block_->rotate();
 
-        if (checkCollision(0, 0)) {
-            curr_block_->undoRotate();
-            return false;
-    }
+        const int kicks[][2] {
+             {0, 0}, {-1, 0}, {1, 0}, {-2, 0}, {2, 0}, {0, -1}
+        };
 
-    return true;
+        for (const auto& k : kicks) {
+            if (!checkCollision(k[0], k[1])) {
+                if (k[0] != 0 || k[1] != 0) {
+                    curr_block_->move(k[0], k[1]);
+                }
+                return true;
+            }
+        }
+        
+        curr_block_-> undoRotate();
+        return false;
     }
 
     void reset() {

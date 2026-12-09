@@ -198,25 +198,52 @@ TEST(EngineTest, RandomSpawningFitsInsideBoard) {
     }
 }
 
-TEST(EngineTest, RotationBlockedByWall) {
+TEST(EngineTest, WallKick) {
     Engine game(false);
     game.SpawnBlock(1); // Klocek T na (4, 1), stan 0 (poziomy)
 
-    // Obrót na środku planszy (stan 0 -> stan 1, pionowy z wypustką w prawo)
+    // Stan 0 -> stan 1 (pionowy z wypustką w prawo)
     EXPECT_TRUE(game.rotateBlock());
 
-    // W stanie 1 klocek T zajmuje x_ oraz x_+1, więc może dojechać 4 razy w lewo do x_ = 0
+    // Dojeżdżamy do samej lewej ściany (x_ = 0)
     for (int i = 0; i < 4; ++i) {
         EXPECT_TRUE(game.moveBlock(-1, 0));
     }
+    ASSERT_EQ(game.getBlock()->getX(), 0);
 
-    // Przy ścianie (x_ = 0) obrót do stanu 2 wymagałby pola x = -1 -> musi zostać zablokowany
-    EXPECT_FALSE(game.rotateBlock());
-
-    // Po odsunięciu się o 1 pole w prawo (x_ = 1) obrót znowu jest legalny
-    EXPECT_TRUE(game.moveBlock(1, 0));
+    // Obrót do stanu 2 wymagałby x = -1 -> wall kick powinien odsunąć klocek w prawo na x_ = 1
     EXPECT_TRUE(game.rotateBlock());
+    EXPECT_EQ(game.getBlock()->getX(), 1);
 }
+
+TEST(EngineTest, RotationBlockedInTightSpace) {
+    Engine game(false);
+
+    // Budujemy wieżę z dwóch kwadratów w kolumnach x = 2..3 (zajmuje y = 16..19).
+    // Między lewą ścianą a wieżą zostaje wąski szyb szerokości 2 pól (x = 0..1).
+    for (int k = 0; k < 2; ++k) {
+        EXPECT_TRUE(game.moveBlock(-1, 0));
+        EXPECT_TRUE(game.moveBlock(-1, 0));
+        while (game.moveBlock(0, 1)) {}
+    }
+
+    // Spawniemy T, obracamy pionowo (szerokość 2) i wjeżdżamy na dno szybu (x_ = 0, y_ = 18)
+    game.SpawnBlock(1);
+    EXPECT_TRUE(game.rotateBlock());
+    for (int i = 0; i < 4; ++i) {
+        EXPECT_TRUE(game.moveBlock(-1, 0));
+    }
+    for (int i = 0; i < 17; ++i) {
+        EXPECT_TRUE(game.moveBlock(0, 1));
+    }
+
+    // W szybie szerokości 2 nie zmieści się poziomy klocek T (szerokość 3),
+    // więc żaden wall kick nie pasuje -> obrót musi zostać cofnięty i zwrócić false
+    EXPECT_FALSE(game.rotateBlock());
+    EXPECT_EQ(game.getBlock()->getX(), 0);
+    EXPECT_EQ(game.getBlock()->getY(), 18);
+}
+
 
 TEST(EngineTest, ColorsPreservedAfterLock) {
     Engine game(false);
@@ -266,3 +293,4 @@ TEST(EngineTest, ResetRestoresInitialState) {
     EXPECT_EQ(game.getBlock()->getY(), 0);
     EXPECT_TRUE(game.moveBlock(0, 1)); // Gra znów przyjmuje ruchy
 }
+

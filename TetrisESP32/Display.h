@@ -23,13 +23,13 @@ private:
     static constexpr int DISP_RES_Y = 32;
     static constexpr int DISP_CHAIN = 1;
 
-    // --- UKŁAD EKRANU (zmieniasz tylko te 4 stałe) ---
+    // --- UKŁAD EKRANU  ---
     // Wariant A (2x2 + HUD):   CELL_SIZE=2, OFFSET_X=6, OFFSET_Y=22, SHOW_HUD=true
     // Wariant B (3x3 full):    CELL_SIZE=3, OFFSET_X=1, OFFSET_Y=2,  SHOW_HUD=false
-    static constexpr int  CELL_SIZE = 2;
-    static constexpr int  OFFSET_X  = 6;
-    static constexpr int  OFFSET_Y  = 22;
-    static constexpr bool SHOW_HUD  = true;
+    static constexpr int  CELL_SIZE = 3;
+    static constexpr int  OFFSET_X  = 1;
+    static constexpr int  OFFSET_Y  = 2;
+    static constexpr bool SHOW_HUD  = false;
 
     std::unique_ptr<MatrixPanel_I2S_DMA> display_;
 
@@ -101,7 +101,7 @@ public:
 
         HUB75_I2S_CFG cfg(DISP_RES_X, DISP_RES_Y, DISP_CHAIN, pins);
         cfg.double_buff = true; // Podwójny bufor eliminuje migotanie klatek
-        cfg.clkphase = false;     // odwraca zbocze zegara CLK (najczęściej naprawia dół)
+        cfg.clkphase = false;     // odwraca zbocze zegara CLK (to pomogło naprawić dół)
         cfg.latch_blanking = 2;
 
         display_ = std::make_unique<MatrixPanel_I2S_DMA>(cfg);
