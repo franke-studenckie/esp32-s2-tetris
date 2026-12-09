@@ -31,7 +31,7 @@ jobs:
           name: test-results-${{ github.ref_name }}
           path: build/test_results.xml
 
-  # ZADANIE 2: Kompilacja wsadu na ESP32-S2 i wygenerowanie paczki (.zip)
+  # ZADANIE 2: Kompilacja wsadu na ESP32-S2 i wygenerowanie zbiorczej paczki (.zip)
   build-esp32:
     name: Kompilacja ESP32-S2
     needs: unit-tests
@@ -60,8 +60,22 @@ jobs:
             --output-dir build_esp32 \
             TetrisESP32
 
-      - name: Zapakuj paczkę firmware (artefakt)
+      - name: Pobierz raport z testów
+        uses: actions/download-artifact@v4
+        with:
+          name: test-results-${{ github.ref_name }}
+          path: package/tests
+
+      - name: Zbierz pliki do jednej paczki
+        run: |
+          mkdir -p package/firmware
+          cp build_esp32/*.bin package/firmware/
+          cp README.md package/
+          echo "Wersja: ${{ github.ref_name }}" > package/VERSION.txt
+          echo "Commit: ${{ github.sha }}" >> package/VERSION.txt
+
+      - name: Zapakuj finalną paczkę na UPeL
         uses: actions/upload-artifact@v4
         with:
-          name: tetris-esp32-s2-${{ github.ref_name }}
-          path: build_esp32/*.bin
+          name: tetris-esp32-${{ github.ref_name }}
+          path: package/
