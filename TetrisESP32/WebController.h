@@ -3,6 +3,7 @@
 
 #include <WiFi.h>
 #include <WebServer.h>
+#include <WebSocketsServer.h>
 
 enum class Command{
         LEFT,
@@ -17,6 +18,7 @@ enum class Command{
 class WebController{
     private:
         WebServer server_;
+        WebSocketsServer ws_;
         Command command_ = Command::NONE;
 
         const char* html_page_ = R"rawliteral(
@@ -117,16 +119,38 @@ class WebController{
                 </header>
                 <div class="pad">
                 <button class="wide rotate" onpointerdown="send('/rotate')">&#x21BB; Obróć</button>
-                <button onpointerdown="send('/left')">&#x25C0; Lewo</button>
-                <button onpointerdown="send('/right')">Prawo &#x25B6;</button>
-                <button class="wide" onpointerdown="send('/down')">&#x25BC; Dół</button>
-                </div>
+                <button onpointerdown="start('/left')" onpointerup="stop()" onpointercancel="stop()">&#x25C0; Lewo</button>
+                <button onpointerdown="start('/right')" onpointerup="stop()" onpointercancel="stop()">Prawo &#x25B6;</button>
+                <button class="wide" onpointerdown="start('/down')" onpointerup="stop()" onpointercancel="stop()">&#x25BC; Dół</button>
+            </div>
             </div>
             <script>
+                var ws;
+
+                var timer;
+
+                function start(path) {
+                stop();
+                send(path);
+                timer = setInterval(function() { send(path); }, 150);
+                }
+
+                function stop() {
+                clearInterval(timer);
+                }
+
+                function connect() {
+                ws = new WebSocket('ws://' + location.hostname + ':81/');
+                ws.onclose = function() { setTimeout(connect, 500); };
+                }
+
                 function send(path) {
                 if (navigator.vibrate) navigator.vibrate(12);
-                fetch(path, { cache: 'no-store' }).catch(() => {});
+                if (ws.readyState === 1) ws.send(path);
+                else fetch(path, { cache: 'no-store' }).catch(() => {});
                 }
+
+                connect();
             </script>
             </body>
 </html>
@@ -134,12 +158,12 @@ class WebController{
             )rawliteral";
 
     public:
-        WebController(): server_(80) {}
+        WebController(): server_(80), ws_(81) {}
         bool begin(const char* ssid, const char* password){
             WiFi.mode(WIFI_AP);
             WiFi.setSleep(false);
 
-            if(!WiFi.softAP(ssid, password)){ return false; }
+            if(!WiFi.softAP(ssid, password, 11)){ return false; }
 
             server_.on("/", [this](){
                 server_.send(200, "text/html", html_page_);
@@ -173,6 +197,17 @@ class WebController{
 
             server_.begin();
 
+            ws_.begin();
+            ws_.onEvent([this](uint8_t num, WStype_t type, uint8_t* payload, size_t length){
+                if (type != WStype_TEXT) return;
+                String path = (char*)payload;
+                if      (path == "/left")   command_ = Command::LEFT;
+                else if (path == "/right")  command_ = Command::RIGHT;
+                else if (path == "/down")   command_ = Command::DOWN;
+                else if (path == "/rotate") command_ = Command::ROTATE;
+                else if (path == "/reset")  command_ = Command::RESET;
+            });
+
             return true;
         }
 
@@ -182,6 +217,7 @@ class WebController{
 
         void handleClient(){
             server_.handleClient();
+            ws_.loop();
         }
 
         Command getCommand() {

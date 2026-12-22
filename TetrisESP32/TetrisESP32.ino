@@ -22,6 +22,9 @@ unsigned long lastDropTime = 0;
 
 void setup() {
   Serial.begin(115200);
+  delay(3000);
+
+  server.begin("esp32_tetris", "esp32haslo");
 
   if (!screen.begin(90)) {
     Serial.println("Blad inicjalizacji matrycy HUB75!");
@@ -30,8 +33,6 @@ void setup() {
 
   screen.render(game);
   lastDropTime = millis();
-
-  server.begin("esp32_tetris", "esp32haslo");
 
   Serial.println(server.getIP());
 }

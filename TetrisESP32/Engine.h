@@ -24,7 +24,7 @@ class Engine {
         int high_score_;
 
     public:
-        Engine(bool randomMode = true) : board_(10, 20), points_(0), game_over_(false), random_mode_(randomMode) , rng_(std::random_device{}()){
+        Engine(bool randomMode = true) : board_(10, 20), points_(0), game_over_(false), random_mode_(randomMode) , high_score_(0), rng_(std::random_device{}()){
             SpawnBlock();
         }
 

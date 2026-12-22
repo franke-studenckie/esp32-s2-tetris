@@ -52,6 +52,7 @@ jobs:
           arduino-cli core install esp32:esp32
           arduino-cli lib install "Adafruit GFX Library"
           arduino-cli lib install "ESP32 HUB75 LED MATRIX PANEL DMA Display"
+          arduino-cli lib install "WebSockets"
 
       - name: Skompiluj szkic dla ESP32-S2
         run: |

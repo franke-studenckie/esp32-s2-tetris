@@ -26,10 +26,10 @@ private:
     // --- UKŁAD EKRANU  ---
     // Wariant A (2x2 + HUD):   CELL_SIZE=2, OFFSET_X=6, OFFSET_Y=22, SHOW_HUD=true
     // Wariant B (3x3 full):    CELL_SIZE=3, OFFSET_X=1, OFFSET_Y=2,  SHOW_HUD=false
-    static constexpr int  CELL_SIZE = 3;
-    static constexpr int  OFFSET_X  = 1;
-    static constexpr int  OFFSET_Y  = 2;
-    static constexpr bool SHOW_HUD  = false;
+    static constexpr int  CELL_SIZE = 2;
+    static constexpr int  OFFSET_X  = 6;
+    static constexpr int  OFFSET_Y  = 22;
+    static constexpr bool SHOW_HUD  = true;
 
     std::unique_ptr<MatrixPanel_I2S_DMA> display_;
 
