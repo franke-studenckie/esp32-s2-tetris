@@ -26,7 +26,7 @@ void setup() {
 
   server.begin("esp32_tetris", "esp32haslo");
 
-  if (!screen.begin(90)) {
+  if (!screen.begin(30)) {
     Serial.println("Blad inicjalizacji matrycy HUB75!");
     while (true) { delay(1000); }
   }

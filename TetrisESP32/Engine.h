@@ -22,6 +22,7 @@ class Engine {
         bool random_mode_;
         std::mt19937 rng_;
         int high_score_;
+        int last_type_ = -1;
 
     public:
         Engine(bool randomMode = true) : board_(10, 20), points_(0), game_over_(false), random_mode_(randomMode) , high_score_(0), rng_(std::random_device{}()){
@@ -36,7 +37,13 @@ class Engine {
             else if (random_mode_) {
                 std::uniform_int_distribution<int> dist(0, 6);
                 type = dist(rng_);
+                
+                do {
+                    type = dist(rng_);
+                } while (type == last_type_);
             }
+
+            last_type_ = type;
 
             switch (type) {
                 case 0: curr_block_ = std::make_unique<square>(4, 0); break;
@@ -82,7 +89,9 @@ class Engine {
             board_.setCell(point.x, point.y, curr_block_->getColor());
         }
 
-        points_ += 100 * board_.clearFullLines();
+        int n = board_.clearFullLines();
+
+        points_ += 50 * n * (n + 1);
 
         if (points_ > high_score_) {
             high_score_ = points_;
