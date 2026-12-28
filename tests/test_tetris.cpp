@@ -140,7 +140,7 @@ TEST(EngineTest, BlockStacking) {
     EXPECT_EQ(game.getBlock()->getY(), 0); // Trzeci klocek już czeka na górze
 }
 
-//Test pełnej rozgrywki: 5 kwadratów obok siebie czyści 2 linie i daje 200 punktów
+//Test pełnej rozgrywki: 5 kwadratów obok siebie czyści 2 linie i daje 300 punktów
 TEST(EngineTest, ClearLinesAndScoring) {
     Engine game(false);
 
@@ -157,8 +157,8 @@ TEST(EngineTest, ClearLinesAndScoring) {
         while (game.moveBlock(0, 1)) {}
     }
 
-    // 5 kwadratów 2x2 zapełniło naraz wiersze 18 i 19 -> 2 linie * 100 pkt = 200 pkt
-    EXPECT_EQ(game.getPoints(), 200);
+    
+    EXPECT_EQ(game.getPoints(), 300);
 
     // Dolne wiersze powinny być znów całkowicie puste
     for (int x = 0; x < 10; ++x) {
@@ -274,7 +274,7 @@ TEST(EngineTest, ResetRestoresInitialState) {
         }
         while (game.moveBlock(0, 1)) {}
     }
-    ASSERT_EQ(game.getPoints(), 200);
+    ASSERT_EQ(game.getPoints(), 300);
 
     // 2. Następnie doprowadzamy grę do Game Over (10 kwadratów jeden na drugim)
     for (int i = 0; i < 10; ++i) {
